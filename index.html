@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+
+<title>Para ti ❤️</title>
+
+<style>
+
+body{
+margin:0;
+overflow:hidden;
+background:radial-gradient(circle,#200020,#000);
+font-family:'Playfair Display',serif;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+height:100vh;
+}
+
+canvas{
+position:absolute;
+top:0;
+left:0;
+z-index:0;
+}
+
+.arbol{
+width:85px;
+height:85px;
+background:#ff4d8d;
+transform:rotate(-45deg);
+position:relative;
+margin-bottom:25px;
+z-index:2;
+}
+
+.arbol:before,.arbol:after{
+content:"";
+width:85px;
+height:85px;
+background:#ff4d8d;
+border-radius:50%;
+position:absolute;
+}
+
+.arbol:before{top:-42px;}
+.arbol:after{left:42px;}
+
+.brillo{
+filter:drop-shadow(0 0 35px pink);
+}
+
+.texto{
+opacity:0;
+transition:2s;
+text-align:center;
+font-size:17px;
+line-height:1.9;
+max-width:80%;
+z-index:2;
+margin-bottom:25px;
+}
+
+.visible{opacity:1;}
+
+span.letra{
+opacity:0;
+animation:aparece 0.05s forwards;
+}
+
+@keyframes aparece{
+to{
+opacity:1;
+text-shadow:0 0 8px rgba(255,180,220,0.9);
+}
+}
+
+.contador{
+position:fixed;
+bottom:15px;
+font-size:14px;
+z-index:2;
+}
+
+.btn{
+background:rgba(255,120,170,0.2);
+border:1px solid rgba(255,255,255,0.4);
+color:white;
+padding:10px 18px;
+margin:5px;
+border-radius:20px;
+font-family:'Playfair Display',serif;
+cursor:pointer;
+transition:0.3s;
+}
+
+.respuestaSi{
+margin-top:25px;
+font-size:20px;
+opacity:0;
+transition:1.5s;
+}
+
+.respuestaSi.visible{
+opacity:1;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="arbol" id="arbol"></div>
+
+<div class="texto" id="frase1"></div>
+<div class="texto" id="frase2"></div>
+
+<div id="pregunta" class="texto" style="display:none;">
+¿Puedo ser tu San Valentín? ❤️
+<br><br>
+<button class="btn si">Sí ❤️</button>
+<button class="btn no">No 😢</button>
+
+<div id="respuestaSi" class="respuestaSi">
+Sabía que dirías que sí… porque lo nuestro siempre fue inevitable ❤️
+</div>
+
+</div>
+
+<div class="contador" id="contador"></div>
+
+<script>
+
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let stars=[];
+let heartMode=false;
+let heartGlow=false;
+
+for(let i=0;i<220;i++){
+stars.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+vx:(Math.random()-0.5)*0.4,
+vy:(Math.random()-0.5)*0.4,
+r:Math.random()*2
+});
+}
+
+function animateStars(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+stars.forEach(s=>{
+
+if(!heartMode){
+s.x+=s.vx;
+s.y+=s.vy;
+}
+
+if(s.x<0||s.x>canvas.width)s.vx*=-1;
+if(s.y<0||s.y>canvas.height)s.vy*=-1;
+
+ctx.beginPath();
+
+let radius=s.r;
+
+if(heartGlow){
+radius+=Math.sin(Date.now()*0.008)*0.6;
+}
+
+ctx.arc(s.x,s.y,radius,0,Math.PI*2);
+ctx.fillStyle="white";
+ctx.fill();
+
+});
+
+requestAnimationFrame(animateStars);
+}
+
+animateStars();
+
+
+function escribirTexto(id,texto,callback){
+
+let container=document.getElementById(id);
+container.innerHTML="";
+container.classList.add("visible");
+
+let i=0;
+
+function escribir(){
+
+if(i<texto.length){
+
+let span=document.createElement("span");
+span.className="letra";
+span.innerHTML=texto[i]=="\n"?"<br>":texto[i];
+
+container.appendChild(span);
+
+i++;
+setTimeout(escribir,70);
+
+}else{
+if(callback)setTimeout(callback,3000);
+}
+
+}
+
+escribir();
+}
+
+const frase1=`Y si existe un lugar al que siempre quiero volver,
+ese lugar eres tú ❤️`;
+
+const frase2=`Fue entonces cuando entendí algo…
+no eras solo un momento bonito,
+eras el lugar donde quería quedarme ❤️`;
+
+setTimeout(()=>{
+
+escribirTexto("frase1",frase1,()=>{
+
+escribirTexto("frase2",frase2,()=>{
+
+document.getElementById("arbol").classList.add("brillo");
+
+formarCorazon();
+
+setTimeout(()=>{
+
+document.getElementById("frase1").style.opacity="0";
+document.getElementById("frase2").style.opacity="0";
+
+setTimeout(()=>{
+document.getElementById("pregunta").style.display="block";
+document.getElementById("pregunta").classList.add("visible");
+activarBotones();
+},1200);
+
+},6000);
+
+});
+
+});
+
+},1000);
+
+
+function formarCorazon(){
+
+heartMode=true;
+
+let centerX=canvas.width/2;
+let centerY=canvas.height/2;
+
+for(let i=0;i<stars.length;i++){
+
+let t=(i/stars.length)*Math.PI*2;
+
+let x=16*Math.pow(Math.sin(t),3);
+let y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+
+stars[i].tx=centerX+x*18;
+stars[i].ty=centerY-y*18;
+
+}
+
+function moveToHeart(){
+
+stars.forEach(s=>{
+
+s.x+=(s.tx-s.x)*0.03;
+s.y+=(s.ty-s.y)*0.03;
+
+});
+
+requestAnimationFrame(moveToHeart);
+}
+
+moveToHeart();
+
+}
+
+
+function explosionRomantica(){
+
+heartGlow=true;
+
+// disolución suave sin romper el corazón
+stars.forEach((s)=>{
+
+s.tx=null;
+s.ty=null;
+
+s.vx=(Math.random()-0.5)*0.6;
+s.vy=(Math.random()-0.5)*0.6;
+
+});
+
+setTimeout(()=>{
+heartMode=false;
+},2000);
+
+}
+
+
+function activarBotones(){
+
+const btnNo=document.querySelector(".btn.no");
+const btnSi=document.querySelector(".btn.si");
+
+btnNo.addEventListener("click",()=>{
+
+const x=(Math.random()*200)-100;
+const y=(Math.random()*120)-60;
+
+btnNo.style.transform=`translate(${x}px,${y}px) scale(1.1)`;
+
+});
+
+btnSi.addEventListener("click",()=>{
+
+document.getElementById("respuestaSi").classList.add("visible");
+explosionRomantica();
+
+});
+
+}
+
+
+const startDate=new Date("2026-01-29T22:34:00");
+
+function updateCounter(){
+
+const now=new Date();
+const diff=now-startDate;
+
+const days=Math.floor(diff/(1000*60*60*24));
+const hours=Math.floor((diff/(1000*60*60))%24);
+const minutes=Math.floor((diff/(1000*60))%60);
+const seconds=Math.floor((diff/1000)%60);
+
+document.getElementById("contador").innerHTML=
+`${days} días ${hours}h ${minutes}m ${seconds}s juntos ❤️`;
+
+}
+
+setInterval(updateCounter,1000);
+updateCounter();
+
+</script>
+
+</body>
+</html>
